@@ -1,0 +1,12 @@
+component-regie-essence:
+  - changed-files:
+      - any-glob-to-any-file: custom_components/regie_de_l_energie_du_quebec/**
+
+translations:
+  - changed-files:
+      - any-glob-to-any-file: custom_components/regie_de_l_energie_du_quebec/translations/**
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: README.md
+

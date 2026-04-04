@@ -1,0 +1,16 @@
+{
+  "domain": "regie_de_l_energie_du_quebec",
+  "name": "Régie de l'Essence Québec",
+  "codeowners": [
+    "@bennydiamond"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/bennydiamond/regie_essence_ha",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/bennydiamond/regie_essence_ha/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}

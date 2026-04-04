@@ -1,0 +1,15 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configuration d'une zone d'essence",
+        "description": "Sélectionnez la zone géographique à surveiller sur la carte.",
+        "data": {
+          "name": "Nom de la zone",
+          "location": "Emplacement et rayon",
+          "fuel_types": "Types de carburant"
+        }
+      }
+    }
+  }
+}

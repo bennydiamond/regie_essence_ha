@@ -1,0 +1,15 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gas Zone Configuration",
+        "description": "Select the geographical area to monitor on the map.",
+        "data": {
+          "name": "Zone Name",
+          "location": "Location and Radius",
+          "fuel_types": "Fuel Types"
+        }
+      }
+    }
+  }
+}
