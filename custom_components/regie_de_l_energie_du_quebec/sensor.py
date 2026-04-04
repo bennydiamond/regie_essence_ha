@@ -1,7 +1,7 @@
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from .const import DOMAIN
-from .utils import get_station_icon_path
+from .const import DOMAIN, UNIT_CENTS_PER_LITER, MAPS_BASE_URL
+from .utils import get_station_icon_path, parse_price
 import urllib.parse
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -27,12 +27,9 @@ class RegieEssenceSensor(CoordinatorEntity, SensorEntity):
         address = station["properties"].get("Address", "Unknown Address")
         postal_code = station["properties"].get("PostalCode", "")
         station_name = station["properties"].get("Name", "Station")
-        lat = station["lat"]
-        lon = station["lon"]
 
         self._attr_name = f"{gas_type}"
         self._attr_unique_id = f"price_{entry_id}_{station_id}_{gas_type}"
-        self._attr_native_unit_of_measurement = "¢/L"
         self._attr_state_class = SensorStateClass.MEASUREMENT
 
         search_name = brand if brand not in ("Aucun", "Unknown") else station_name
@@ -44,9 +41,12 @@ class RegieEssenceSensor(CoordinatorEntity, SensorEntity):
             "name": station_name,
             "manufacturer": brand,
             "model": f"{address}, {postal_code}".strip(", "),
-            # Use the Google Maps Search API format
-            "configuration_url": f"https://www.google.com/maps/search/?api=1&query={encoded_query}"
+            "configuration_url": MAPS_BASE_URL.format(encoded_query)
         }
+
+    @property
+    def native_unit_of_measurement(self):
+        return UNIT_CENTS_PER_LITER
 
     @property
     def native_value(self):
@@ -54,10 +54,7 @@ class RegieEssenceSensor(CoordinatorEntity, SensorEntity):
         if station:
             for price_info in station["properties"].get("Prices", []):
                 if price_info["GasType"] == self.gas_type:
-                    try:
-                        return float(price_info["Price"].replace("¢", "").strip())
-                    except (ValueError, AttributeError):
-                        return None
+                    return parse_price(price_info.get("Price"))
         return None
 
     @property

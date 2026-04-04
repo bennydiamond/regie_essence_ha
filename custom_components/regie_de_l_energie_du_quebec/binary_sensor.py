@@ -1,6 +1,6 @@
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from .const import DOMAIN
+from .const import DOMAIN, STATUS_OPERATIONAL, MAPS_BASE_URL
 from .utils import get_station_icon_path
 import urllib.parse
 
@@ -44,16 +44,14 @@ class RegieEssenceStatus(CoordinatorEntity, BinarySensorEntity):
             "manufacturer": brand,
             "model": f"{address}, {postal_code}".strip(", "),
             # Use the Google Maps Search API format
-            "configuration_url": f"https://www.google.com/maps/search/?api=1&query={encoded_query}"
+            "configuration_url": MAPS_BASE_URL.format(encoded_query)
         }
 
     @property
     def is_on(self):
-        """Returns True only if the station is 'En opération'."""
         station = self.coordinator.data.get(self.station_id)
         if station:
-            status = station["properties"].get("Status", "")
-            return status == "En opération"
+            return station["properties"].get("Status") == STATUS_OPERATIONAL
         return False
 
     @property

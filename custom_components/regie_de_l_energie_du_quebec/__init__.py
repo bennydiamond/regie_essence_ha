@@ -11,10 +11,9 @@ from homeassistant.util.location import distance
 from homeassistant.const import Platform
 from homeassistant.components.http import StaticPathConfig
 
-from .const import DOMAIN, CONF_FUEL_TYPES
+from .const import DOMAIN, CONF_FUEL_TYPES, GEOJSON_URL, PLATFORMS, UPDATE_INTERVAL_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
@@ -31,15 +30,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         session = async_get_clientsession(hass)
 
         # Point to the specific .gz file
-        async with session.get("https://regieessencequebec.ca/stations.geojson.gz") as resp:
+        async with session.get(GEOJSON_URL) as resp:
             raw_data = await resp.read()
 
-        # Robust GZIP decompression in case server headers don't handle it natively
         try:
             decompressed = gzip.decompress(raw_data)
             data = json.loads(decompressed)
         except (OSError, gzip.BadGzipFile):
             # Fallback just in case the file is not actually compressed
+            # As of 2026-04-02, it is the weirdly the case
             data = json.loads(raw_data)
 
         matched_stations = {}
@@ -48,7 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         location = entry.data["location"]
         lat_center = location["latitude"]
         lon_center = location["longitude"]
-        radius_m = location["radius"] # Map selector provides radius in meters natively
+        radius_m = location["radius"]
         fuels = entry.data[CONF_FUEL_TYPES]
 
         for feature in data.get("features", []):
@@ -59,7 +58,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             lat = coords[1]
             props = feature["properties"]
 
-            # Distance calculation function requires (lat1, lon1, lat2, lon2)
             dist = distance(lat, lon, lat_center, lon_center)
 
             if dist is not None and dist <= radius_m:
@@ -78,7 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER,
         name=f"Regie Essence {entry.title}",
         update_method=async_update_data,
-        update_interval=timedelta(minutes=30),
+        update_interval=timedelta(minutes=UPDATE_INTERVAL_MINUTES),
     )
 
     await coordinator.async_config_entry_first_refresh()

@@ -2,13 +2,11 @@ import unicodedata
 import re
 
 def get_station_icon_path(brand: str) -> str | None:
-    """Fuzzy match du nom de la bannière vers le fichier PNG correspondant."""
+    """Fuzzy matching of station brand name to icon"""
     if not brand or brand.lower() in ("aucun", "unknown"):
         return None
 
-    # Enlève les accents (ex: Pétro-T -> Petro-T)
     normalized = unicodedata.normalize('NFKD', brand).encode('ASCII', 'ignore').decode('utf-8')
-    # Met en minuscules et supprime tout ce qui n'est pas alphanumérique (Petro-T -> petrot)
     normalized = re.sub(r'[^a-z0-9]', '', normalized.lower())
 
     supported_icons = {
@@ -17,13 +15,21 @@ def get_station_icon_path(brand: str) -> str | None:
         "petroplus", "petrot", "shell", "sonic", "ultramar"
     }
 
-    # Correspondance exacte après nettoyage
     if normalized in supported_icons:
         return f"/regie_icons/{normalized}.png"
 
-    # Fuzzy Fallback: Si le nom nettoyé contient le nom du fichier (ou vice-versa)
     for icon in supported_icons:
         if icon in normalized or normalized in icon:
             return f"/regie_icons/{icon}.png"
 
     return None
+
+def parse_price(price_str: str | None) -> float | None:
+    """Clean and convert price data into float"""
+    if not price_str:
+        return None
+    try:
+        clean_value = re.sub(r'[^\d.]', '', str(price_str).replace(',', '.'))
+        return float(clean_value)
+    except (ValueError, TypeError):
+        return None
