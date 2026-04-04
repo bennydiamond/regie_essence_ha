@@ -1,4 +1,6 @@
 {
   "name": "Régie de l'Essence Québec",
-  "render_readme": true
+  "render_readme": true,
+  "country": "Canada",
+  "homeassistant": "2026.3"
 }
